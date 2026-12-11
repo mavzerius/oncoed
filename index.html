@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OncoEd | Bakım Veren Destek Asistanı (v6.2)</title><style>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OncoEd | Bakım Veren Destek Asistanı (v8.0)</title><style>
     :root {
       --bg: #f4f7f9;
       --surface: #ffffff;
@@ -953,7 +953,7 @@
 <footer class="demo-footer">
   <div class="notice">
     <span><strong>Hackathon demonstration only.</strong> Fictional records (Scenario: Elira & her 67-year-old mother), no live OncoEd connection, no medical advice. Emergency buttons open the phone dialer; do not make test calls. Do not enter real personal or patient information.</span>
-    <span class="ver-tag">v6.2</span>
+    <span class="ver-tag">v8.0</span>
   </div>
 </footer>
 
@@ -1098,7 +1098,7 @@ const AI_RESPONSES = {"greeting": [1, "NONE", "Merhaba! Bugün senin için neyi 
 let demoConsent=false;
 function showAiStatus(status=aiStatus){
  aiStatus=status;
- const labels={idle:['AI demo: yalnızca kurgusal mesajlar','AI demo: fictional messages only'],loading:['AI demo: mesaj değerlendiriliyor','AI demo: classifying message'],live:['AI demo: Llama mesajı değerlendirdi','AI demo: Llama classified the message'],fallback:['AI kullanılamadı — yerel güvenli yanıt','AI unavailable — local safe reply']};
+ const labels={idle:['AI demo: yalnızca kurgusal mesajlar','AI demo: fictional messages only'],loading:['AI demo: mesaj değerlendiriliyor','AI demo: classifying message'],live:['AI demo: Llama yanıtı işledi','AI demo: Llama processed the reply'],fallback:['AI kullanılamadı — yerel güvenli yanıt','AI unavailable — local safe reply']};
  $('engineStatus').textContent=labels[status][lang==='tr'?0:1];
 }
 async function askSafeDemoAI(topic){
@@ -1108,18 +1108,22 @@ async function askSafeDemoAI(topic){
 async function askTextAI(raw, canned=false){
  if(aiBusy)return;
  if(!canned && !demoConsent){
-  demoConsent=window.confirm(lang==='tr'?'Yalnızca kurgusal hackathon mesajları yaz. Gerçek hasta veya kişisel bilgileri girme. Mesajın AI sınıflandırması için Cloudflare’a gönderilecek. Devam edilsin mi?':'Use fictional hackathon messages only. Do not enter real patient or personal information. The message will be sent to Cloudflare for AI classification. Continue?');
-  if(!demoConsent){runSmartLocalAssistant(raw);return;}
+  demoConsent=window.confirm(lang==='tr'?'Yalnızca kurgusal hackathon mesajları yaz. Gerçek hasta veya kişisel bilgileri girme. Mesajın AI değerlendirmesi ve yanıt üretimi için Cloudflare’a gönderilecek. Devam edilsin mi?':'Use fictional hackathon messages only. Do not enter real patient or personal information. The message will be sent to Cloudflare for AI classification and reply generation. Continue?');
+  if(!demoConsent){showAiStatus('fallback');msg('bot',lang==='tr'?'AI kullanımı onaylanmadı. Hazır destek ekranlarını kullanabilir veya sağlık ekibine ulaşabilirsin. Acil tehlikede 112’yi ara.':'AI use was not authorized. Use the support screens or contact your care team. In immediate danger call 112.');choices(getStarterChoices());return;}
  }
  const generation=chatGeneration;
  aiBusy=true;showAiStatus('loading');
- const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
- let label=null;
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),60000);
+ let label=null, generatedReply=null;
  try{
   const res=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,demo:true,language:lang}),cache:'no-store',signal:controller.signal});
   if(!res.ok)throw Error('AI HTTP '+res.status);
   const data=await res.json();
   if(data.status!=='success'||data.source!=='AI'||!Object.hasOwn(AI_RESPONSES,data.label))throw Error('Invalid result');
+  if(data.mode==='generated'){
+   if(AI_RESPONSES[data.label][0]!==1 || data.label==='unclear_crisis' || typeof data.reply!=='string' || !data.reply.trim() || data.reply.length>750)throw Error('Invalid generated reply');
+   generatedReply=data.reply;
+  }else if(data.mode!=='safety' || !['clinical','urgent','unclear_crisis'].includes(data.label))throw Error('Unexpected AI mode');
   label=data.label;
  }catch{}finally{clearTimeout(timer);aiBusy=false;}
  if(generation!==chatGeneration)return;
@@ -1131,7 +1135,7 @@ async function askTextAI(raw, canned=false){
  }
  const [level,mod,tr,en]=AI_RESPONSES[label];
  if(mod!=='NONE')recommend(mod);
- const text=(lang==='tr'?tr:en)+(lang==='tr'?'\n[AI: Llama 3.3 — mesaj sınıflandırıldı]':'\n[AI: Llama 3.3 — message classified]');
+ const text=generatedReply!==null ? generatedReply+(lang==='tr'?'\n[AI: Llama 3.3 — özgün yanıt]':'\n[AI: Llama 3.3 — generated reply]') : (lang==='tr'?tr:en)+(lang==='tr'?'\n[Güvenlik yönlendirmesi — AI değerlendirmesi]':'\n[Safety referral — AI assessment]');
  msg('bot',text,false,level===3?'level-3':level===2?'level-2':'',mod);
  if(level===3){choices([['View human support options',()=>open('help')]]);return;}
  choices(getStarterChoices());
@@ -1141,7 +1145,7 @@ function changeLanguage(next){
   lang=next;
   showAiStatus();
   document.documentElement.lang=lang;
-  document.title=lang==='tr'?'OncoEd | Bakım Veren Destek Asistanı (v6.2)':'OncoEd | Caregiver Companion (v6.2)';
+  document.title=lang==='tr'?'OncoEd | Bakım Veren Destek Asistanı (v8.0)':'OncoEd | Caregiver Companion (v8.0)';
   for(const [n,original,a] of staticText)n.textContent=original.replace(a,t(a));
   for(const [e,a,original] of staticAttrs)e.setAttribute(a,t(original));
   for(const m of $('messages').children)if(m.dataset.original!==undefined)m.textContent=t(m.dataset.original);
