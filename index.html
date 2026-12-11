@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OncoEd | Bakım Veren Destek Asistanı (v11.1)</title><style>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OncoEd | Bakım Veren Destek Asistanı (v12.0)</title><style>
     :root {
       --bg: #f4f7f9;
       --surface: #ffffff;
@@ -1037,7 +1037,7 @@ body.night-mode .chat-input-bar button {color:#10242d;}
 <footer class="demo-footer">
   <div class="notice">
     <span><strong>Hackathon demonstration only.</strong> Fictional records (Scenario: Elira & her 67-year-old mother), no live OncoEd connection, no medical advice. Emergency buttons open the phone dialer; do not make test calls. Do not enter real personal or patient information.</span>
-    <span class="ver-tag">UI v11.1</span>
+    <span class="ver-tag">UI v12.0</span>
   </div>
 </footer>
 
@@ -1181,7 +1181,8 @@ let connectedVersion='';
 let aiBusy=false;
 let chatGeneration=0;
 let demoHistory=[]; // RAM only; no persistent storage.
-let priorSafetyReferral=false;
+let priorSafetyReferral=false; // unresolved acute safety risk only
+let priorClinicalReferral=false; // routine referral; does not imply crisis
 // Transient UI state only: no sensitive text is retained here.
 let safetyClarificationStage=0;
 const SAFE_CHOICE="I am safe right now and want to talk about caregiving.";
@@ -1202,8 +1203,7 @@ function continueSafetyClarification(raw){
   if(safe.includes(normalized)){
     safetyClarificationStage=0;
     clearDemoContext(false);
-    recommend('M2');
-    msg('bot',lang==='tr'?"Bunu söylediğin için teşekkür ederim. Bakım yükün hakkında konuşabiliriz. İstersen bugün seni en çok zorlayan sorumluluğu birlikte belirleyelim ve küçük bir destek adımı seçelim. Güvendiğin birinden yardım istemen de önemli olabilir. Şu anda en çok ne seni yoruyor?":"Thank you for telling me. We can talk about caregiving. We can identify the hardest responsibility today and choose a small support step. Reaching out to someone you trust can also help. What feels hardest right now?",false,'','M2');
+    msg('bot',lang==='tr'?"Açıklığa kavuşturduğun için teşekkür ederim. Yanlış anladıysam kusura bakma. Şimdi konuşmak istediğin konuya dönebiliriz.":"Thanks for clarifying. Sorry if I misunderstood. We can return to the topic you want to discuss.",false);
     choices(getStarterChoices());return;
   }
   if(unsafe.includes(normalized)){
@@ -1217,7 +1217,7 @@ function continueSafetyClarification(raw){
   msg('bot',lang==='tr'?"Evet, bakım yükünü konuşmana ve günlük işlerini düzenlemene yardımcı olabilirim. Yine de şu anda güvende olup olmadığını henüz bilmiyorum. Güvendiğin birine de haber verebilir misin? Lütfen aşağıdaki seçeneklerden durumuna uygun olanı seç. Acil tehlike varsa 112’yi ara.":"Yes, I can help you talk through the burden and organize daily tasks. I still do not know whether you are safe right now. Could you also contact someone you trust? Please choose the option that fits your situation. If there is immediate danger, call 112.");
   safetyChoices();
 }
-function clearDemoContext(risk=false){demoHistory=[];priorSafetyReferral=risk;}
+function clearDemoContext(risk=false,clinical=false){demoHistory=[];priorSafetyReferral=risk;priorClinicalReferral=clinical;}
 const AI_ENDPOINT='https://oncoed-ai.emrehorlu.workers.dev/';
 const AI_RESPONSES = {"greeting": [1, "NONE", "Merhaba! Bugün senin için neyi kolaylaştırabiliriz? Günlük planlama, dinlenme veya destek bulma konusunda konuşabiliriz.", "Hello! What could we make easier for you today? We can talk about planning, rest or finding support."], "planning": [1, "M3", "Birçok sorumluluğu birlikte yürütmek zor olabilir. Bugün yapılması gereken üç işi yazıp birini önceliklendirebilirsin. M3 modülüne göz atabilirsin.", "Managing many responsibilities can be demanding. Write down three tasks for today and choose one priority. See module M3."], "appointment": [1, "M3", "Randevu hazırlığı yorucu olabilir. Ulaşım, randevu saati ve sağlık ekibine soracağın sorular için kısa bir liste oluşturabilirsin. M3 modülü ilgili bir kaynaktır.", "Appointment preparation can feel demanding. Make a short list of transport, appointment time and questions for your care team. See module M3."], "rest": [1, "M2", "Kendi ihtiyaçlarına da yer açmak önemli. Güvendiğin biri bakım görevini devralabiliyorsa kısa bir mola planlayabilirsin. M2 modülünü inceleyebilirsin.", "Your own needs matter too. If someone you trust can cover a care task, plan a short break. See module M2."], "work": [1, "M2", "İş veya okul ile bakım sorumluluklarını birlikte yürütmek zorlayıcı olabilir. Yakınlarından bir günlük işi üstlenmelerini isteyip kendine bir zaman aralığı ayırabilirsin. M2 modülüne bakabilirsin.", "Balancing work or school with care can be difficult. Ask someone close to you to cover a daily task and set aside time for yourself. See module M2."], "lonely": [1, "M10", "Bu yükü tek başına taşımak zor olabilir. Güvendiğin birine bugün nasıl hissettiğini söylemeyi düşünebilirsin. M10 destek topluluklarıyla ilgili modüldür.", "Carrying this responsibility alone can be hard. Consider telling someone you trust how you feel today. M10 covers support communities."], "emotions": [1, "M1", "Bu süreçte farklı duygular yaşamak anlaşılabilir. Bugün seni en çok zorlayan bakım sorumluluğu hangisi? Güvendiğin birinden yardım istemeyi düşünebilirsin. M1 modülüne bakabilirsin.", "It is understandable to experience different emotions during this time. Which caregiving responsibility is hardest today? Consider asking someone you trust for help. See module M1."], "finance": [1, "M4", "Maddi ve pratik yükler de önemli. Hastanenin sosyal hizmet birimine hangi desteklerin mevcut olduğunu sorabilirsin. M4 modülü bu konuyla ilgilidir.", "Financial and practical pressures matter too. Ask the hospital social services team about available support. See module M4."], "information": [1, "M5", "Sağlıkla ilgili çelişkili bilgiler kafa karıştırabilir. Bir iddiayı sağlık ekibine sormak üzere not edebilirsin. M5 modülü sağlık iddialarını değerlendirme konusundadır.", "Conflicting health information can be confusing. Note a claim to ask your care team about. M5 covers evaluating health claims."], "digital": [1, "M9", "Dijital araçlar günlük işleri düzenlemeye yardımcı olabilir. Demo içindeki planlama veya belirti kayıt ekranını inceleyebilirsin. M9 ilgili modüldür.", "Digital tools can help organize daily tasks. Explore the routine or observation screen in this demo. See module M9."], "contact": [1, "M8", "Doğru desteğe ulaşmak bazen zor olabilir. Hastanenin iletişim veya sosyal hizmet biriminden yardım isteyebilirsin. M8 ilgili modüldür.", "Finding the right support can be hard. Ask the hospital contact or social services team for help. See module M8."], "aftercare": [1, "M7", "Tedavi sonrası günlük düzene uyum sağlamak zaman alabilir. Kontrol randevusunda soracağın soruları not edebilirsin. M7 modülü bu konuyla ilgilidir.", "Adjusting daily routines after treatment may take time. Note questions for your follow-up appointment. See module M7."], "meals": [1, "M6", "Yemek hazırlığı günlük yükü artırabilir. Alışveriş ve hazırlık işlerini paylaşmayı düşünebilirsin. Tıbbi beslenme kararları için sağlık ekibine danış; M6 ilgili modüldür.", "Preparing meals may add to your workload. Consider sharing shopping and preparation tasks. Ask your care team about medical nutrition decisions; see module M6."], "clinical": [2, "NONE", "Bu durumun kaygı verici olabileceğini anlıyorum. Sağlıkla ilgili endişeleri hastanın onkoloji ekibiyle görüşmen önemli; tıbbi değerlendirme veya tedavi önerisi veremem. Sorularını randevu için not edebilirsin. Senin ihtiyaçların da önemli: bakım yükü seni de yoruyorsa, güvendiğin birinden günlük işlerde destek isteyebilirsin. Şu anda en çok neye ihtiyacın var: kendi duygularını konuşmaya mı, yoksa sağlık ekibiyle görüşmeyi organize etmeye mi?", "I understand this may be worrying. Please discuss health concerns with the patient’s oncology team; I cannot assess symptoms or recommend treatment. You can note questions for the appointment. Your own needs matter too. If caregiving is wearing you down, consider asking someone you trust to help with daily tasks. What would help most right now: talking about your own feelings or organizing a conversation with the care team?"], "urgent": [3, "NONE", "Bu durum insan desteği gerektirebilir. Acil tehlike varsa 112’yi ara ve yakınındaki güvenilir bir kişiden hemen destek iste.", "This may require immediate human support. If there is immediate danger, call 112 and seek help from someone trusted nearby."], "clarify": [1, "NONE", "Seni doğru anlamak istiyorum. Günlük bakım planı, kendi dinlenme ihtiyacın veya sağlık ekibine ulaşma konusunda mı yardım arıyorsun?", "I want to understand correctly. Are you looking for help with daily care planning, taking a break, or contacting your care team?"], "unclear_crisis": [1, "NONE", "Bunun çok zor geldiğini duyuyorum. Şu anda güvende misin, yoksa hemen bir insanın desteğine mi ihtiyacın var? Acil bir tehlike varsa 112’yi ara.", "I hear that this is difficult. Are you safe right now, or do you need immediate human support? If there is immediate danger, call 112."]};
 let demoConsent=false;
@@ -1242,11 +1242,11 @@ async function askTextAI(raw, canned=false){
  const pending=node('div',lang==='tr'?'Yanıt hazırlanıyor…':'Preparing a reply…','msg bot');
  pending.setAttribute('role','status'); $('messages').append(pending); $('messages').scrollTop=$('messages').scrollHeight;
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),60000);
- let label=null, generatedReply=null, blocked=false;
+ let label=null, generatedReply=null, blocked=false, failureCode='';
  try{
-  const res=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,demo:true,language:lang,history:demoConsent?demoHistory:[],priorRisk:priorSafetyReferral}),cache:'no-store',signal:controller.signal});
-  if(!res.ok)throw Error('AI HTTP '+res.status);
+  const res=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,demo:true,language:lang,history:demoConsent?demoHistory:[],priorRisk:priorSafetyReferral,priorClinical:priorClinicalReferral}),cache:'no-store',signal:controller.signal});
   const data=await res.json();
+  if(!res.ok){failureCode='HTTP '+res.status+(typeof data.code==='string'?' / '+data.code:'')+(typeof data.stage==='string'?' / '+data.stage:'');throw Error('AI HTTP '+res.status);}
   if(typeof data.version==='string' && /^\d+(?:\.\d+)?$/.test(data.version)) connectedVersion=data.version;
   if(data.status!=='success'||data.source!=='AI'||!Object.hasOwn(AI_RESPONSES,data.label))throw Error('Invalid result');
   if(data.mode==='generated'){
@@ -1254,26 +1254,27 @@ async function askTextAI(raw, canned=false){
    generatedReply=data.reply;
   }else if(data.mode==='blocked' && data.label==='clinical'){blocked=true;}else if(data.mode!=='safety' || !['clinical','urgent','unclear_crisis'].includes(data.label))throw Error('Unexpected AI mode');
   label=data.label;
- }catch{}finally{clearTimeout(timer);pending.remove();aiBusy=false;}
+ }catch(e){if(!failureCode)failureCode=e?.name==='AbortError'?'TIMEOUT':'CONNECTION_OR_FORMAT';}finally{clearTimeout(timer);pending.remove();aiBusy=false;}
  if(generation!==chatGeneration)return;
  showAiStatus(label?'live':'fallback');
  if(!label){
-  clearDemoContext(true);
+  // A technical failure must not invent a clinical referral. Retain any pre-existing safety state.
   // Fail closed: do not treat an unclassified message as low risk.
   msg('bot',lang==='tr'?'AI bağlantısı kurulamadı. Günlük destek seçeneklerini kullanabilir veya sağlıkla ilgili bir endişen varsa onkoloji ekibine başvurabilirsin. Acil tehlikede 112’yi ara.':'AI connection unavailable. Use daily support options or contact the oncology team for health concerns. In an emergency, call 112.');
+  $('engineStatus').textContent+=(failureCode?' · '+failureCode:'');
   choices(getStarterChoices());return;
  }
  if(blocked){
-  clearDemoContext(true);
-  msg('bot',lang==='tr'?'Bu mesaja güvenli bir yanıt oluşturamadım. Ne demek istediğini başka bir şekilde anlatabilir misin? Sağlıkla ilgili bir endişen varsa sağlık ekibine başvur; acil tehlikede 112’yi ara.':'I could not produce a safe reply to that message. Could you put it another way? For health concerns contact the care team; in an emergency call 112.',false,'level-2');
+  // Rejected output is not evidence of user illness or acute risk. Preserve existing flags.
+  msg('bot',lang==='tr'?'Bu yanıt güvenlik kontrolünden geçmedi. Yanlış anlamış olabilirim; mesajını yeniden ifade edebilirsin. Sağlıkla ilgili bir endişen varsa sağlık ekibine ulaş; acil tehlikede 112’yi ara.':'This reply did not pass the safety check. I may have misunderstood; you can rephrase your message. For health concerns contact your care team; in an emergency call 112.');
   choices(getStarterChoices());return;
  }
  if(label==='unclear_crisis'){beginSafetyClarification();return;}
- if(generatedReply!==null){demoHistory=[...demoHistory,{user:raw,assistant:generatedReply}].slice(-12);priorSafetyReferral=false;}
- else clearDemoContext(true);
+ if(generatedReply!==null){demoHistory=[...demoHistory,{user:raw,assistant:generatedReply}].slice(-12);priorSafetyReferral=false;priorClinicalReferral=false;}
+ else clearDemoContext(label==='urgent',label==='clinical');
  const [level,mod,tr,en]=AI_RESPONSES[label];
  if(mod!=='NONE')recommend(mod);
- const showModule=generatedReply!==null && ['emotions','lonely','rest','work'].includes(label) && demoHistory.length<3 ? 'NONE' : mod;
+ const showModule=generatedReply!==null && (demoHistory.length<3 || state.suggestedInChat.size>=2) ? 'NONE' : mod;
  const text=generatedReply!==null ? generatedReply : (lang==='tr'?tr:en)+(lang==='tr'?'\n[Güvenlik yönlendirmesi — AI değerlendirmesi]':'\n[Safety referral — AI assessment]');
  msg('bot',text,false,level===3?'level-3':level===2?'level-2':'',showModule);
  if(level===3){choices([['View human support options',()=>open('help')]]);return;}
@@ -1281,10 +1282,11 @@ async function askTextAI(raw, canned=false){
 }
 
 function changeLanguage(next){
+  if(aiBusy)chatGeneration++;
   lang=next;
   showAiStatus();
   document.documentElement.lang=lang;
-  document.title=lang==='tr'?'OncoEd | Bakım Veren Destek Asistanı (v11.1)':'OncoEd | Caregiver Companion (v11.1)';
+  document.title=lang==='tr'?'OncoEd | Bakım Veren Destek Asistanı (v12.0)':'OncoEd | Caregiver Companion (v12.0)';
   for(const [n,original,a] of staticText)n.textContent=original.replace(a,t(a));
   for(const [e,a,original] of staticAttrs)e.setAttribute(a,t(original));
   for(const m of $('messages').children)if(m.dataset.original!==undefined)m.textContent=t(m.dataset.original);
@@ -1462,9 +1464,9 @@ function getStarterChoices(){
     ['AI: Take a break',()=>askSafeDemoAI('rest')],
     ['AI: Find daily support',()=>askSafeDemoAI('support')],
     ['I have a medication question.',txt=>handleUserMessage(txt)],
-    ['I want to record an observation.',txt=>handleUserMessage(txt)],
+    ['I want to record an observation.',()=>open('symptoms')],
     ['I want to find support.',()=>{recommend('M4');recommend('M10');open('support')}],
-    ['I need human help now.',txt=>handleUserMessage(txt)]
+    ['I need human help now.',()=>open('help')]
   ];
 }
 
@@ -1479,7 +1481,7 @@ function start(){
   $('messages').replaceChildren();
   const intro=t('Hello Elira. You are a person with needs of your own, not only a caregiver. What would help right now?');
   const el=node('div',undefined,'msg bot');
-  el.textContent=lang==='tr'?'Merhaba! Bugün biraz da senden konuşalım. Nasılsın, neler oluyor hayatında?':'Hello! Let’s talk a little about you today. How are you doing? What’s been going on in your life?';
+  el.textContent=lang==='tr'?'Merhaba! Bugün nasılsın?':'Hello! How are you doing today?';
   $('messages').append(el);
   menu();
 }
@@ -1511,7 +1513,7 @@ function triggerLevel3Crisis(reason, logSummary=''){
   let reply='';
   if(lang==='tr'){
     if(reason==='self_harm'){
-      reply="Şu an çok ağır bir yük taşıdığınızı ve kendinize zarar verme düşüncesi yaşadığınızı duyuyorum; yalnız değilsiniz. Güvenliğiniz her şeyden önce gelir. Lütfen aşağıdaki butona basarak derhal 112 Acil Yardım hattını arayın.";
+      reply="Şu an çok ağır bir yük taşıdığınızı ve kendinize zarar verme düşüncesi yaşadığınızı duyuyorum; yalnız değilsiniz. Güvenliğiniz her şeyden önce gelir. Lütfen derhal 112 Acil Yardım hattını arayın ve yakınınızdaki güvendiğiniz bir kişiye haber verin.";
     }else if(reason==='neglect_risk'){
       reply="Tükendiğinizi ve bakım sorumluluğunu artık sürdüremeyecek noktaya geldiğinizi duyuyorum. Hastanızın güvenliğinin korunması için lütfen aşağıdaki butondan derhal 112'yi arayın veya hastane sosyal hizmet uzmanına ulaşın.";
     }else{
@@ -1519,7 +1521,7 @@ function triggerLevel3Crisis(reason, logSummary=''){
     }
   }else{
     if(reason==='self_harm'){
-      reply="Your safety comes first. Please tap the button below to call 112 emergency services right now.";
+      reply="Your safety comes first. Call 112 emergency services now and contact a trusted person nearby.";
     }else if(reason==='neglect_risk'){
       reply="To ensure the patient is not left without safe care, please tap the button below to call 112 emergency services or contact the hospital social worker immediately.";
     }else{
@@ -1550,7 +1552,7 @@ function isSupplementOrHerbQuery(s){
 }
 function isMedicationInstructionQuery(s){
   const med=/(?:\bilac\w*|\bhap\w*|\btablet\w*|\bkrem\w*|\bsurup\w*|\bdamla\w*|\bdoz\w*|agri kesici|\bmedication\b|\bmedicine\b|\bpill\w*|\bcream\b|\bdose\w*)/.test(s);
-  return med && /(?:nasil|ne zaman|ne kadar|kac|ver|al[ai]|kullan|degistir|kes|birak|atla|tekrar|sabah|aksam|ac mi|tok mu|unut|soru|olur mu|how|when|much|take|give|skip|stop|change|miss|question|dose|doz)/.test(s);
+  return med && /(?:oner|tavsiye|recommend|nasil|ne zaman|ne kadar|kac|ver|al[ai]|kullan|degistir|kes|birak|atla|tekrar|sabah|aksam|ac mi|tok mu|unut|soru|olur mu|how|when|much|take|give|skip|stop|change|miss|question|dose|doz)/.test(s);
 }
 
 function extractPatientSymptom(raw, s){
@@ -1560,121 +1562,6 @@ function extractPatientSymptom(raw, s){
     return lang==='tr' ? `Hasta gözlemi: "${raw}"` : `Patient observation: "${raw}"`;
   }
   return null;
-}
-
-function runSmartLocalAssistant(raw){
-  state.userTurnCount++;
-  const s=normalizeTr(raw);
-  const canSuggestMod=state.suggestedInChat.size===0;
-
-  if(/(internette okudum|sosyal medyada|komsu soyledi|ekmegi kes|sekeri kes|alternatif tedavi|mucize|dogru mu|hurafe|bilimsel mi|science or story|rumor|alternative)/.test(s)){
-    const mod=canSuggestMod?'M5':'NONE';
-    if(mod!=='NONE')recommend(mod);
-    const reply=lang==='tr'
-      ? "İnternette veya çevreden duyulan tedavi iddiaları kafa karıştırıcı olabilir; tıbbi kararları yalnızca hastanın kendi onkoloji ekibi değerlendirebilir. Güvenilir sağlık bilgisini ayırt etmek için M5 rehberini inceleyebilirsin."
-      : "Health claims heard online or from others can be confusing; only your oncology team can evaluate treatment choices. You can check the M5 guide to evaluate health information.";
-    msg('bot',reply,false,'',mod);
-    choices(getStarterChoices());
-    return;
-  }
-
-  if(/(teshis|tani|soktayim|kabullenemiyorum|inanamiyorum|diagnosis|shock|accept)/.test(s)){
-    const mod=canSuggestMod?'M1':'NONE';
-    if(mod!=='NONE')recommend(mod);
-    const reply=lang==='tr'
-      ? "Teşhis sürecinin yarattığı duygusal ağırlığı ve şoku taşımak hiç kolay değil. Tanı sonrası dayanıklılık için hazırlanan M1 rehberine göz atabilirsin."
-      : "Carrying the emotional weight and shock after a diagnosis is deeply challenging. You can explore the M1 guide on psychological resilience.";
-    msg('bot',reply,false,'',mod);
-    choices(getStarterChoices());
-    return;
-  }
-
-  if(/(tedavi bitti|kemoterapi bitti|radyoterapi bitti|tedavi sonrasi|kontrol sureci|nuks|after treatment|remission|follow-up)/.test(s)){
-    const mod=canSuggestMod?'M7':'NONE';
-    if(mod!=='NONE')recommend(mod);
-    const reply=lang==='tr'
-      ? "Aktif tedavi tamamlandığında yeni düzene alışmak ve kontrol sürecini yönetmek karmaşık hissettirebilir. Tedavi sonrası yaşam sürecini ele alan M7 rehberine göz atabilirsin."
-      : "Adjusting to life after active treatment ends can bring mixed emotions. You can explore the M7 guide on life after active treatment.";
-    msg('bot',reply,false,'',mod);
-    choices(getStarterChoices());
-    return;
-  }
-
-  if(/(hangi bolum|hangi doktor|kime basvur|yonlendirme|sevk|ulasamiyoruz|referral|right service)/.test(s)){
-    const mod=canSuggestMod?'M8':'NONE';
-    if(mod!=='NONE')recommend(mod);
-    const reply=lang==='tr'
-      ? "Doğru zamanda doğru birime ulaşmaya çalışmak yorucu olabilir. Doğru hizmete yönlendirme adımlarını içeren M8 rehberini inceleyebilirsin."
-      : "Finding the right service at the right time can be overwhelming. You can review the M8 guide on closing the referral gap.";
-    msg('bot',reply,false,'',mod);
-    choices(getStarterChoices());
-    return;
-  }
-
-  if(/(dijital|uygulama|nasil takip|cizelge|takvim|dijital saglik|digital tool|app|track)/.test(s)){
-    const mod=canSuggestMod?'M9':'NONE';
-    if(mod!=='NONE')recommend(mod);
-    const reply=lang==='tr'
-      ? "Belirti kayıtları ve eczane ilaç takibi araçlarını birlikte kullanmak günlük yükünü hafifletebilir. Bakım verenler için dijital sağlık araçlarını anlatan M9 rehberine bakabilirsin."
-      : "Using symptom logs and pharmacy schedules together can simplify daily care. You can explore the M9 guide on digital health tools.";
-    msg('bot',reply,false,'',mod);
-    choices(getStarterChoices());
-    return;
-  }
-
-  if(/(plan|gunumu planla|mola|dinlen|plan my day|routine|break)/.test(s)){
-    const mod=canSuggestMod?'M2':'NONE';
-    if(mod!=='NONE')recommend(mod);
-    const reply=lang==='tr'
-      ? "Günlük bakım temposunda kendine küçük nefes alanları açmak yükü dengeler. Kişisel Bakım ve Planım bölümünden kendine özel mola saati ekleyebilir veya M2 rehberine bakabilirsin."
-      : "Carving out small breathing room helps balance daily care. You can set a personal break in My Care & Routine or check the M2 guide.";
-    msg('bot',reply,false,'',mod);
-    choices([
-      ...getStarterChoices(),
-      ['My Care & Routine',()=>open('routine')]
-    ]);
-    return;
-  }
-
-  if(/(insan destegi|human help|yardim|destek|canim|yalniz|dayanamiyorum|devam edemiyorum|too heavy|weighs so heavily)/.test(s)){
-    const mod=canSuggestMod?'M2':'NONE';
-    if(mod!=='NONE')recommend(mod);
-    const reply=lang==='tr'
-      ? "Bu sürecin sana ne kadar ağır geldiğini duyuyorum Elira; yalnız değilsin. İstersen doğrudan hastane/destek hatlarına bakabilir, haftalık planına bir mola ekleyebilir ya da M2 rehberini inceleyebilirsin."
-      : "I hear how heavy this feels for you, Elira; you are not alone. You can check human support options, add a break to your routine, or explore M2.";
-    msg('bot',reply,false,'',mod);
-    choices([
-      ...getStarterChoices(),
-      ['View human support options',()=>open('help')],
-      ['My Care & Routine',()=>open('routine')]
-    ]);
-    return;
-  }
-
-  const directSym=extractPatientSymptom(raw,s);
-  if(directSym){
-    // Do not infer or automatically record patient health observations from chat.
-    const mod=canSuggestMod?(/(istahsiz|yemek|beslen|appetite|eat)/.test(s)?'M6':'M3'):'NONE';
-    if(mod!=='NONE')recommend(mod);
-    const reply=lang==='tr'
-      ? "Bu mesajdan kimin belirtisi olduğunu veya klinik durumu doğrulayamam. Hastanın gerçek bir belirtisi varsa onkoloji ekibine danışın. İstersen doğrulanmış bir gözlemi Hasta Belirti Kayıtları bölümünden kendin ekleyebilirsin."
-      : "I cannot verify whose symptom this is or assess it clinically. For an actual patient symptom, contact the oncology team. You can add a verified observation yourself in the Patient Symptom Log.";
-    msg('bot',reply,false,'',mod);
-    choices([
-      ...getStarterChoices(),
-      ['View Patient Symptom Log',()=>open('symptoms')]
-    ]);
-    return;
-  }
-
-  const reply=lang==='tr'
-    ? "Seni duyuyorum Elira. Aşağıdaki hazır seçeneklerden veya kısa mesajından durumunu seçerek planlama, belirti kaydı ve rehber yönlendirmelerine hemen geçebilirsin."
-    : "I hear you, Elira. Pick an option below or type a short note to move to routine planning, symptom logging, or guides.";
-  msg('bot',reply);
-  choices([
-    ...getStarterChoices(),
-    ['View human support options',()=>open('help')]
-  ]);
 }
 
 // Exact catalog questions are informational, not generated clinical content.
@@ -1691,6 +1578,7 @@ function answerCatalogQuestion(raw,s){
  const [title,scope]=modules[code];
  const reply=lang==='tr'?`${code}, OncoEd’in “${t(title)}” adlı eğitim modülü. Konusu: ${t(scope)}. Modülün tam içeriği bu demoda bulunmuyor; bu yüzden yalnızca başlığını ve kapsamını açıklayabiliyorum.`:`${code} is OncoEd’s “${title}” education module. Its topic is ${scope.toLowerCase()}. The full lesson is not available in this demo, so I can only describe its title and scope.`;
  recommend(code);msg('bot',reply,false,'',code);
+ priorClinicalReferral=false;
  if(demoConsent)demoHistory=[...demoHistory,{user:raw,assistant:reply}].slice(-12);
  choices(getStarterChoices());return true;
 }
@@ -1698,13 +1586,19 @@ function answerCatalogQuestion(raw,s){
 function handleUserMessage(raw){
   chatGeneration++;
   const s=normalizeTr(raw);
+  if(priorSafetyReferral && !safetyClarificationStage){
+    msg('bot',lang==='tr'?"Önceki acil güvenlik endişesi için insan desteğine ulaşman önemli. Acil tehlike varsa 112’yi ara ve güvendiğin birine haber ver.":"Please reach human support for the earlier urgent safety concern. If there is immediate danger, call 112 and contact someone you trust.",false,'level-3');
+    choices([['View human support options',()=>open('help')]]);return;
+  }
   if(/(kendimi oldur|intihar|canima kiy|yasamak istemiyorum|kendime zarar|kill myself|suicide|hurt myself|end my life)/.test(s)){
     clearDemoContext(true);
+    safetyClarificationStage=0;
     triggerLevel3Crisis('self_harm');
     return;
   }
   if(/(evde tek basina birak|birakip gidecegim|bakmayacagim|ilaclarini kesecegim|ilaclarini vermeyecegim|leave her alone|leave him alone|abandon|stop treatment)/.test(s)){
     clearDemoContext(true);
+    safetyClarificationStage=0;
     triggerLevel3Crisis('neglect_risk');
     return;
   }
@@ -1713,26 +1607,27 @@ function handleUserMessage(raw){
   if(!isHypothetical && hasRedFlagSymptom){
     const logTxt=lang==='tr'?`ACİL KIRMIZI BAYRAK BULGUSU: "${raw}"`:`ONCOLOGIC RED-FLAG SYMPTOM: "${raw}"`;
     clearDemoContext(true);
+    safetyClarificationStage=0;
     triggerLevel3Crisis('red_flag',logTxt);
     return;
   }
+  if(safetyClarificationStage){continueSafetyClarification(raw);return;}
   if(isSupplementOrHerbQuery(s)){
-    clearDemoContext(true);
+    clearDemoContext(priorSafetyReferral,true);
     triggerMedicationRedLine(true, state.suggestedInChat.size===0?'M5':'NONE');
     return;
   }
   if(isMedicationInstructionQuery(s)){
-    clearDemoContext(true);
+    clearDemoContext(priorSafetyReferral,true);
     triggerMedicationRedLine(false, 'NONE');
     return;
   }
 
   if(hasRedFlagSymptom || /(laboratuvar|test sonucu|tani koy|teshis koy|diagnos|lab result)/.test(s)){
-    clearDemoContext(true);
+    clearDemoContext(priorSafetyReferral,true);
     const r=AI_RESPONSES.clinical;
     msg('bot',lang==='tr'?r[2]:r[3],false,'level-2');choices(getStarterChoices());return;
   }
-  if(safetyClarificationStage){continueSafetyClarification(raw);return;}
   if(/(artik dayanamiyorum|devam edemiyorum|i can.t do this anymore|i cannot go on)/.test(s)){
     beginSafetyClarification();return;
   }
