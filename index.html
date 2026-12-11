@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OncoEd | Bakım Veren Destek Asistanı (v10.2)</title><style>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OncoEd | Bakım Veren Destek Asistanı (v10.3.1 UI)</title><style>
     :root {
       --bg: #f4f7f9;
       --surface: #ffffff;
@@ -888,6 +888,90 @@
     .big-text .chat-main{height:640px}
     @media(max-width:540px){header{position:static;padding:12px} .app-shell{padding:16px 12px 24px}.chat-main{height:580px}.msg{max-width:94%}.workspace-header{padding:12px}.detail-body{padding:16px}.symbol-card{min-height:150px}.big-icon{width:58px;height:58px;font-size:1.95rem}.chat-messages{padding:14px}}
     @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* OncoEd — UI refresh 10.3.1. Presentation only. */
+:root {
+  --bg:#f3f7f8; --surface:#fff; --surface-soft:#f4f8fa;
+  --text:#172f3a; --text-muted:#50656f; --primary:#176780;
+  --primary-soft:#e4f2f6; --teal:#146e65; --teal-soft:#e4f4ee;
+  --border:#dce7e9; --shadow:0 8px 28px #173b4610;
+  --radius:20px; --hero-bg:#e8f4f3; --hero-ink:#173d42;
+}
+body.night-mode {--hero-bg:#1d353a;--hero-ink:#eaf7f7;--shadow:0 8px 28px #0003;}
+* {font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+body {line-height:1.5;}
+header {padding:16px clamp(16px,3vw,44px); min-height:78px; gap:16px;}
+.brand-wordmark {font-family:inherit; letter-spacing:-1.2px; font-size:1.55rem; color:var(--primary); background:none; -webkit-text-fill-color:currentColor;}
+.heart-logo {background:linear-gradient(145deg,#197a80,#18567c);box-shadow:none;border-radius:14px; width:46px;height:46px;}
+.brand-sub {font-size:.79rem; letter-spacing:.01em;}
+.top-controls {flex-wrap:wrap; justify-content:flex-end;}
+.pill-btn {border-radius:12px;background:var(--surface);padding:10px 14px;}
+.danger-action {background:var(--danger-soft);}
+.app-shell {max-width:1510px;margin:0 auto; grid-template-columns:215px minmax(0,1fr);gap:24px;padding:30px clamp(16px,3vw,44px) 32px;}
+.left-rail {border-radius:18px;top:100px;padding:16px;gap:8px;box-shadow:none;}
+.rail-title {letter-spacing:.08em;font-size:.70rem;padding:4px 3px;}
+.rail-btn {border:1px solid transparent;background:var(--surface-soft);font-weight:600;}
+.rail-btn:hover {border-color:var(--border);}
+.left-rail .notice {border-radius:12px;overflow-wrap:anywhere;line-height:1.55;}
+.welcome-banner {position:relative;isolation:isolate;overflow:hidden;padding:clamp(24px,4vw,46px);margin-bottom:26px;border-radius:24px;background:var(--hero-bg);color:var(--hero-ink);border:1px solid var(--border);}
+.welcome-banner::before,.welcome-banner::after {content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid #69a9a34a;border-radius:50%;width:300px;height:300px;right:-65px;top:-145px;}
+.welcome-banner::after {width:210px;height:210px;right:18px;top:-76px;background:#69a9a310;}
+.welcome-banner h2 {font-size:clamp(1.65rem,3.1vw,2.6rem);font-weight:750;letter-spacing:-.045em;line-height:1.2;max-width:780px;margin:0 0 10px;}
+.welcome-banner p {color:var(--hero-ink);opacity:.9;font-size:clamp(1rem,1.5vw,1.13rem);max-width:650px;}
+.symbols-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.symbol-card {position:relative;display:grid;grid-template-rows:auto auto 1fr;align-content:start;justify-content:stretch;gap:9px;min-height:192px;padding:22px 22px 24px;border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);text-align:left;}
+.symbol-card[class*="tile-"] {background:var(--surface);border-color:var(--border);}
+.symbol-card:hover {transform:translateY(-3px);border-color:var(--primary);box-shadow:0 12px 30px #173b461a;}
+.symbol-card::after {content:"↗";position:absolute;top:25px;right:22px;font-size:1.25rem;color:var(--text-muted);font-weight:500;}
+.symbol-card h3 {margin:3px 0 0;font-size:1.12rem;font-weight:750;letter-spacing:-.02em;padding-right:3px;line-height:1.35;}
+.symbol-card p {font-size:.95rem;font-weight:450;color:var(--text-muted);opacity:1;line-height:1.45;}
+.big-icon {font-size:0;width:52px;height:52px;margin:0 0 3px;border-radius:15px;box-shadow:none;display:grid;place-items:center;}
+.big-icon::before {content:"";width:27px;height:27px;background:currentColor;mask:var(--tile-icon) center/contain no-repeat;-webkit-mask:var(--tile-icon) center/contain no-repeat;}
+.tile-chat .big-icon {background:var(--tile-chat-bg);}.tile-routine .big-icon {background:var(--tile-routine-bg);}.tile-meds .big-icon {background:var(--tile-meds-bg);}.tile-symptoms .big-icon {background:var(--tile-symptoms-bg);}.tile-report .big-icon {background:var(--tile-report-bg);}.tile-support .big-icon {background:var(--tile-support-bg);}
+.symbol-card.tile-chat {background:var(--primary-soft);border-color:var(--primary);}
+.workspace-panel {border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);}
+.workspace-header {background:var(--surface);padding:16px 22px;border-color:var(--border);}
+.workspace-header h3 {font-size:1.12rem;font-weight:750;letter-spacing:-.02em;}
+.back-btn {background:var(--surface-soft);border:1px solid var(--border);min-height:44px;}
+.chat-main {height:clamp(520px,calc(100dvh - 215px),850px);min-height:0;}
+.chat-messages {background:var(--surface);padding:28px clamp(16px,4vw,48px);gap:20px;}
+.msg {max-width:min(83%,780px);padding:14px 18px;line-height:1.65;font-size:1rem;border-radius:19px;}
+.msg.bot {background:var(--surface-soft);border:1px solid var(--border);border-bottom-left-radius:5px;}
+.msg.user {background:var(--primary);color:white;border-bottom-right-radius:5px;}
+body.night-mode .msg.user {color:#10242d;}
+.msg.bot.level-2 {background:var(--amber-soft);border:2px solid var(--amber);}
+.msg.bot.level-3 {background:var(--danger-soft);border:2px solid var(--danger);}
+.call-112-btn {min-height:50px;}
+.module-cta-btn {display:flex;width:fit-content;max-width:100%;white-space:normal;line-height:1.4;min-height:44px;}
+.quick-prompts {background:var(--surface);border-top:1px solid var(--border);padding:12px 20px 5px;gap:7px;max-height:130px;}
+.prompt-chip {background:var(--surface-soft);border:1px solid var(--border);font-weight:550;color:var(--text);padding:8px 13px;min-height:44px;}
+.prompt-chip:hover {border-color:var(--primary);background:var(--primary-soft);}
+.chat-input-bar {padding:12px 20px 20px;border:0;background:var(--surface);gap:10px;}
+.chat-input-bar input {border:1px solid var(--border);background:var(--surface-soft);border-radius:15px;padding:14px 16px;min-height:54px;}
+.chat-input-bar button {border-radius:14px;min-height:54px;padding:0 24px;box-shadow:0 4px 12px #17678022;}
+body.night-mode .chat-input-bar button {color:#10242d;}
+.chat-input-bar button:disabled {opacity:.6;cursor:wait;}
+.detail-body {padding:clamp(16px,3vw,30px);gap:18px;}
+.contact-card,.alarm-builder,.alarm-card,.med-card,.item-row {border:1px solid var(--border);border-radius:16px;}
+.contact-card.emergency {border:2px solid var(--danger);}
+.demo-footer {max-width:1510px;margin:0 auto 20px;padding:0 clamp(16px,3vw,44px);}
+.demo-footer .notice {border:0;background:transparent;padding:4px 0;font-size:.8rem;}
+.ver-tag {background:var(--surface-soft);border:1px solid var(--border);}
+:focus-visible {outline:3px solid var(--primary);outline-offset:3px;}
+.big-text .msg,.big-text .prompt-chip,.big-text .symbol-card p,.big-text .notice {font-size:1.18rem;}
+.big-text .symbol-card h3 {font-size:1.25rem;}
+.big-text .chat-main {height:clamp(570px,calc(100dvh - 190px),900px);}
+@media(max-width:1050px){.app-shell{grid-template-columns:185px minmax(0,1fr);gap:18px;}.symbols-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:850px){.app-shell{grid-template-columns:1fr;padding-top:16px;}.left-rail{position:static;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;}.left-rail .rail-title{width:auto;margin:0!important;}.left-rail .notice{flex:1;min-width:160px;}.rail-btn{width:auto;}.chat-main{height:clamp(500px,calc(100dvh - 285px),760px);}}
+@media(max-width:540px){header{position:static;padding:12px 14px;flex-wrap:wrap;gap:10px;}.top-controls{justify-content:flex-start;width:100%;}.app-shell{padding:12px;gap:14px;}.left-rail .rail-title{width:100%;}.left-rail .notice{width:100%;}.welcome-banner{padding:24px 20px;margin-bottom:16px;}.symbols-grid{grid-template-columns:1fr;gap:12px;}.symbol-card{min-height:132px;padding:16px 42px 16px 17px;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 14px;align-content:center;}.big-icon{grid-row:1/3;align-self:center;margin:0;}.symbol-card h3{margin:0;}.symbol-card::after{right:16px;top:17px;}.workspace-header{padding:12px;gap:8px;}.workspace-header h3{flex:1;min-width:105px;font-size:1rem;}.chat-main{height:570px;}.chat-messages{padding:16px 12px;gap:14px;}.msg{max-width:94%;padding:12px 14px;}.quick-prompts{padding:10px 12px 4px;max-height:115px;}.chat-input-bar{padding:10px 12px 14px;}.chat-input-bar button{padding:0 14px;}.demo-footer{padding:0 12px;}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+
+.tile-chat{--tile-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%2011.5a8.5%208.5%200%200%201-8.5%208.5H4l1.8-4.2A8.5%208.5%200%201%201%2021%2011.5Z%22%2F%3E%3Cpath%20d%3D%22M8%2011h8M8%2014h5%22%2F%3E%3C%2Fsvg%3E");}
+.tile-routine{--tile-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M12%207v5l3%202%22%2F%3E%3C%2Fsvg%3E");}
+.tile-meds{--tile-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2019a5%205%200%200%201%200-7l7-7a5%205%200%200%201%207%207l-7%207a5%205%200%200%201-7%200Z%20M8.5%208.5l7%207%22%2F%3E%3C%2Fsvg%3E");}
+.tile-symptoms{--tile-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%225%22%20y%3D%224%22%20width%3D%2214%22%20height%3D%2217%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M9%204V2h6v2M8%2010h8M8%2014h8M8%2018h5%22%2F%3E%3C%2Fsvg%3E");}
+.tile-report{--tile-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%203h9l4%204v14H6zM15%203v5h4M9%2012h7M9%2016h7%22%2F%3E%3C%2Fsvg%3E");}
+.tile-support{--tile-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%205c4-1%207%200%209%202v14c-2-2-5-3-9-2zM21%205c-4-1-7%200-9%202v14c2-2%205-3%209-2z%22%2F%3E%3C%2Fsvg%3E");}
 </style></head><body>
 <header>
   <div class="brand" id="logoHome" role="button" tabindex="0" aria-label="OncoEd Home">
@@ -953,7 +1037,7 @@
 <footer class="demo-footer">
   <div class="notice">
     <span><strong>Hackathon demonstration only.</strong> Fictional records (Scenario: Elira & her 67-year-old mother), no live OncoEd connection, no medical advice. Emergency buttons open the phone dialer; do not make test calls. Do not enter real personal or patient information.</span>
-    <span class="ver-tag">v10.2</span>
+    <span class="ver-tag">UI v10.3.1</span>
   </div>
 </footer>
 
@@ -1199,7 +1283,7 @@ function changeLanguage(next){
   lang=next;
   showAiStatus();
   document.documentElement.lang=lang;
-  document.title=lang==='tr'?'OncoEd | Bakım Veren Destek Asistanı (v10.2)':'OncoEd | Caregiver Companion (v10.2)';
+  document.title=lang==='tr'?'OncoEd | Bakım Veren Destek Asistanı (v10.3.1 UI)':'OncoEd | Caregiver Companion (v10.3.1 UI)';
   for(const [n,original,a] of staticText)n.textContent=original.replace(a,t(a));
   for(const [e,a,original] of staticAttrs)e.setAttribute(a,t(original));
   for(const m of $('messages').children)if(m.dataset.original!==undefined)m.textContent=t(m.dataset.original);
@@ -1592,6 +1676,24 @@ function runSmartLocalAssistant(raw){
   ]);
 }
 
+// Exact catalog questions are informational, not generated clinical content.
+function moduleQuestionCode(s){
+ const q=s.trim().replace(/[?!.,]+$/g,'').trim();
+ const patterns=[/^(?:peki |bu )?(m(?:10|[1-9]))\s*(?:(?:modulu|modul|modeli|model|kodu)\s*)?(?:nedir|ne demek|ne anlama geliyor|ne ise yarar|ne hakkinda|neyi anlatiyor|ne anlatiyor|ne|anlatir misin|aciklar misin)$/, /^(?:what is|what does|explain|tell me about)\s+(?:module\s+)?(m(?:10|[1-9]))(?:\s+(?:module|mean|cover))?$/];
+ for(const pattern of patterns){const match=q.match(pattern);if(match)return match[1].toUpperCase();}
+ return null;
+}
+function answerCatalogQuestion(raw,s){
+ if(priorSafetyReferral || safetyClarificationStage)return false;
+ const code=moduleQuestionCode(s);
+ if(!code || !Object.hasOwn(modules,code))return false;
+ const [title,scope]=modules[code];
+ const reply=lang==='tr'?`${code}, OncoEd’in “${t(title)}” adlı eğitim modülü. Konusu: ${t(scope)}. Modülün tam içeriği bu demoda bulunmuyor; bu yüzden yalnızca başlığını ve kapsamını açıklayabiliyorum.`:`${code} is OncoEd’s “${title}” education module. Its topic is ${scope.toLowerCase()}. The full lesson is not available in this demo, so I can only describe its title and scope.`;
+ recommend(code);msg('bot',reply,false,'',code);
+ if(demoConsent)demoHistory=[...demoHistory,{user:raw,assistant:reply}].slice(-8);
+ choices(getStarterChoices());return true;
+}
+
 function handleUserMessage(raw){
   chatGeneration++;
   const s=normalizeTr(raw);
@@ -1633,6 +1735,7 @@ function handleUserMessage(raw){
   if(/(artik dayanamiyorum|devam edemiyorum|i can.t do this anymore|i cannot go on)/.test(s)){
     beginSafetyClarification();return;
   }
+  if(answerCatalogQuestion(raw,s))return;
   askTextAI(raw);
 }
 
