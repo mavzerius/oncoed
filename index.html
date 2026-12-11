@@ -1,4 +1,4 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OncoEd | Bakım Veren Destek Asistanı (v10.3.1 UI)</title><style>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OncoEd | Bakım Veren Destek Asistanı (v11.1)</title><style>
     :root {
       --bg: #f4f7f9;
       --surface: #ffffff;
@@ -889,7 +889,7 @@
     @media(max-width:540px){header{position:static;padding:12px} .app-shell{padding:16px 12px 24px}.chat-main{height:580px}.msg{max-width:94%}.workspace-header{padding:12px}.detail-body{padding:16px}.symbol-card{min-height:150px}.big-icon{width:58px;height:58px;font-size:1.95rem}.chat-messages{padding:14px}}
     @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* OncoEd — UI refresh 10.3.1. Presentation only. */
+/* OncoEd — UI refresh 11. Presentation only. */
 :root {
   --bg:#f3f7f8; --surface:#fff; --surface-soft:#f4f8fa;
   --text:#172f3a; --text-muted:#50656f; --primary:#176780;
@@ -1037,7 +1037,7 @@ body.night-mode .chat-input-bar button {color:#10242d;}
 <footer class="demo-footer">
   <div class="notice">
     <span><strong>Hackathon demonstration only.</strong> Fictional records (Scenario: Elira & her 67-year-old mother), no live OncoEd connection, no medical advice. Emergency buttons open the phone dialer; do not make test calls. Do not enter real personal or patient information.</span>
-    <span class="ver-tag">UI v10.3.1</span>
+    <span class="ver-tag">UI v11.1</span>
   </div>
 </footer>
 
@@ -1234,7 +1234,7 @@ async function askSafeDemoAI(topic){
 async function askTextAI(raw, canned=false){
  if(aiBusy)return;
  if(!canned && !demoConsent){
-  demoConsent=window.confirm(lang==='tr'?'Yalnızca kurgusal hackathon mesajları yaz. Gerçek hasta veya kişisel bilgileri girme. Mesajın ve son sekiz kurgusal konuşma turu AI değerlendirmesi için Cloudflare’a gönderilecek. Sohbet bağlamı sayfa belleğinde geçici tutulur. Devam edilsin mi?':'Use fictional hackathon messages only. Do not enter real patient or personal information. The message will be sent to Cloudflare for AI classification and reply generation, together with up to eight recent fictional dialogue turns. Continue?');
+  demoConsent=window.confirm(lang==='tr'?'Yalnızca kurgusal hackathon mesajları yaz. Gerçek hasta veya kişisel bilgileri girme. Mesajın ve son on iki kurgusal konuşma turu AI değerlendirmesi için Cloudflare’a gönderilecek. Sohbet bağlamı sayfa belleğinde geçici tutulur. Devam edilsin mi?':'Use fictional hackathon messages only. Do not enter real patient or personal information. The message will be sent to Cloudflare for AI classification and reply generation, together with up to twelve recent fictional dialogue turns. Continue?');
   if(!demoConsent){showAiStatus('fallback');msg('bot',lang==='tr'?'AI kullanımı onaylanmadı. Hazır destek ekranlarını kullanabilir veya sağlık ekibine ulaşabilirsin. Acil tehlikede 112’yi ara.':'AI use was not authorized. Use the support screens or contact your care team. In immediate danger call 112.');choices(getStarterChoices());return;}
  }
  const generation=chatGeneration;
@@ -1269,12 +1269,13 @@ async function askTextAI(raw, canned=false){
   choices(getStarterChoices());return;
  }
  if(label==='unclear_crisis'){beginSafetyClarification();return;}
- if(generatedReply!==null){demoHistory=[...demoHistory,{user:raw,assistant:generatedReply}].slice(-8);priorSafetyReferral=false;}
+ if(generatedReply!==null){demoHistory=[...demoHistory,{user:raw,assistant:generatedReply}].slice(-12);priorSafetyReferral=false;}
  else clearDemoContext(true);
  const [level,mod,tr,en]=AI_RESPONSES[label];
  if(mod!=='NONE')recommend(mod);
+ const showModule=generatedReply!==null && ['emotions','lonely','rest','work'].includes(label) && demoHistory.length<3 ? 'NONE' : mod;
  const text=generatedReply!==null ? generatedReply : (lang==='tr'?tr:en)+(lang==='tr'?'\n[Güvenlik yönlendirmesi — AI değerlendirmesi]':'\n[Safety referral — AI assessment]');
- msg('bot',text,false,level===3?'level-3':level===2?'level-2':'',mod);
+ msg('bot',text,false,level===3?'level-3':level===2?'level-2':'',showModule);
  if(level===3){choices([['View human support options',()=>open('help')]]);return;}
  choices(getStarterChoices());
 }
@@ -1283,7 +1284,7 @@ function changeLanguage(next){
   lang=next;
   showAiStatus();
   document.documentElement.lang=lang;
-  document.title=lang==='tr'?'OncoEd | Bakım Veren Destek Asistanı (v10.3.1 UI)':'OncoEd | Caregiver Companion (v10.3.1 UI)';
+  document.title=lang==='tr'?'OncoEd | Bakım Veren Destek Asistanı (v11.1)':'OncoEd | Caregiver Companion (v11.1)';
   for(const [n,original,a] of staticText)n.textContent=original.replace(a,t(a));
   for(const [e,a,original] of staticAttrs)e.setAttribute(a,t(original));
   for(const m of $('messages').children)if(m.dataset.original!==undefined)m.textContent=t(m.dataset.original);
@@ -1478,7 +1479,7 @@ function start(){
   $('messages').replaceChildren();
   const intro=t('Hello Elira. You are a person with needs of your own, not only a caregiver. What would help right now?');
   const el=node('div',undefined,'msg bot');
-  el.textContent=lang==='tr'?'Merhaba! Bugün nasıl gidiyor? İstersen günlük işlerden, bakım yükünden ya da aklındaki başka bir konudan konuşabiliriz.':'Hello! How is today going? We can talk about daily life, caregiving, or something else on your mind.';
+  el.textContent=lang==='tr'?'Merhaba! Bugün biraz da senden konuşalım. Nasılsın, neler oluyor hayatında?':'Hello! Let’s talk a little about you today. How are you doing? What’s been going on in your life?';
   $('messages').append(el);
   menu();
 }
@@ -1690,7 +1691,7 @@ function answerCatalogQuestion(raw,s){
  const [title,scope]=modules[code];
  const reply=lang==='tr'?`${code}, OncoEd’in “${t(title)}” adlı eğitim modülü. Konusu: ${t(scope)}. Modülün tam içeriği bu demoda bulunmuyor; bu yüzden yalnızca başlığını ve kapsamını açıklayabiliyorum.`:`${code} is OncoEd’s “${title}” education module. Its topic is ${scope.toLowerCase()}. The full lesson is not available in this demo, so I can only describe its title and scope.`;
  recommend(code);msg('bot',reply,false,'',code);
- if(demoConsent)demoHistory=[...demoHistory,{user:raw,assistant:reply}].slice(-8);
+ if(demoConsent)demoHistory=[...demoHistory,{user:raw,assistant:reply}].slice(-12);
  choices(getStarterChoices());return true;
 }
 
