@@ -917,7 +917,7 @@
     <button class="pill-btn rail-btn" id="nightBtn" aria-pressed="false">🌙 Night mode</button>
     <button class="pill-btn rail-btn" id="textBtn" aria-pressed="false">Aa Larger text</button>
     <div class="rail-title" style="margin-top:6px;">Assistant Engine</div>
-    <div class="notice" style="padding:10px 12px;font-size:0.84rem;"><span id="engineStatus">AI demo bağlantısı henüz test edilmedi</span></div>
+    <div class="notice" style="padding:10px 12px;font-size:0.84rem;"><span id="engineStatus">AI demo: yalnızca kurgusal mesajlar</span></div>
   </aside>
 
   <main>
@@ -952,7 +952,7 @@
 
 <footer class="demo-footer">
   <div class="notice">
-    <span><strong>Hackathon demonstration only.</strong> Fictional records (Scenario: Elira & her 67-year-old mother), no live OncoEd connection, no medical advice. Phone call buttons are disabled in demo mode.</span>
+    <span><strong>Hackathon demonstration only.</strong> Fictional records (Scenario: Elira & her 67-year-old mother), no live OncoEd connection, no medical advice. Emergency buttons open the phone dialer; do not make test calls. Do not enter real personal or patient information.</span>
     <span class="ver-tag">v6.2</span>
   </div>
 </footer>
@@ -969,7 +969,7 @@ const translations={
   "Aa Larger text": "Aa Büyük yazı",
   "📞 Human support": "📞 İnsan desteği",
   "Hackathon demonstration only.": "Yalnızca hackathon demosudur.",
-  "Fictional records (Scenario: Elira & her 67-year-old mother), no live OncoEd connection, no medical advice. Phone call buttons are disabled in demo mode.": "Kurgusal kayıtlar kullanılır (Senaryo: Elira ve 67 yaşındaki annesi); gerçek OncoEd bağlantısı yoktur. Telefon arama butonları demo modunda devre dışıdır.",
+  "Fictional records (Scenario: Elira & her 67-year-old mother), no live OncoEd connection, no medical advice. Emergency buttons open the phone dialer; do not make test calls. Do not enter real personal or patient information.": "Kurgusal kayıtlar kullanılır (Senaryo: Elira ve 67 yaşındaki annesi); gerçek OncoEd bağlantısı yoktur. Acil yardım düğmeleri telefon arama ekranını açar; deneme araması yapmayın. Gerçek hasta veya kişisel bilgileri girmeyin.",
   "Hello Elira. Your needs matter too.": "Merhaba Elira. Sizin ihtiyaçlarınız da önemli.",
   "Choose one thing you would like help with today.": "Bugün destek almak istediğiniz bir konu seçin.",
   "← Home": "← Ana sayfa",
@@ -1094,45 +1094,47 @@ let aiStatus='idle';
 let aiBusy=false;
 let chatGeneration=0;
 const AI_ENDPOINT='https://oncoed-ai.emrehorlu.workers.dev/';
-const AI_TOPICS={routine:'M3',rest:'M2',support:'M10'};
+const AI_RESPONSES = {"greeting": [1, "NONE", "Merhaba! Bugün senin için neyi kolaylaştırabiliriz? Günlük planlama, dinlenme veya destek bulma konusunda konuşabiliriz.", "Hello! What could we make easier for you today? We can talk about planning, rest or finding support."], "planning": [1, "M3", "Birçok sorumluluğu birlikte yürütmek zor olabilir. Bugün yapılması gereken üç işi yazıp birini önceliklendirebilirsin. M3 modülüne göz atabilirsin.", "Managing many responsibilities can be demanding. Write down three tasks for today and choose one priority. See module M3."], "appointment": [1, "M3", "Randevu hazırlığı yorucu olabilir. Ulaşım, randevu saati ve sağlık ekibine soracağın sorular için kısa bir liste oluşturabilirsin. M3 modülü ilgili bir kaynaktır.", "Appointment preparation can feel demanding. Make a short list of transport, appointment time and questions for your care team. See module M3."], "rest": [1, "M2", "Kendi ihtiyaçlarına da yer açmak önemli. Güvendiğin biri bakım görevini devralabiliyorsa kısa bir mola planlayabilirsin. M2 modülünü inceleyebilirsin.", "Your own needs matter too. If someone you trust can cover a care task, plan a short break. See module M2."], "work": [1, "M2", "İş veya okul ile bakım sorumluluklarını birlikte yürütmek zorlayıcı olabilir. Yakınlarından bir günlük işi üstlenmelerini isteyip kendine bir zaman aralığı ayırabilirsin. M2 modülüne bakabilirsin.", "Balancing work or school with care can be difficult. Ask someone close to you to cover a daily task and set aside time for yourself. See module M2."], "lonely": [1, "M10", "Bu yükü tek başına taşımak zor olabilir. Güvendiğin birine bugün nasıl hissettiğini söylemeyi düşünebilirsin. M10 destek topluluklarıyla ilgili modüldür.", "Carrying this responsibility alone can be hard. Consider telling someone you trust how you feel today. M10 covers support communities."], "emotions": [1, "M1", "Bu süreçte farklı duygular yaşamak anlaşılabilir. Bugün seni en çok zorlayan bakım sorumluluğu hangisi? Güvendiğin birinden yardım istemeyi düşünebilirsin. M1 modülüne bakabilirsin.", "It is understandable to experience different emotions during this time. Which caregiving responsibility is hardest today? Consider asking someone you trust for help. See module M1."], "finance": [1, "M4", "Maddi ve pratik yükler de önemli. Hastanenin sosyal hizmet birimine hangi desteklerin mevcut olduğunu sorabilirsin. M4 modülü bu konuyla ilgilidir.", "Financial and practical pressures matter too. Ask the hospital social services team about available support. See module M4."], "information": [1, "M5", "Sağlıkla ilgili çelişkili bilgiler kafa karıştırabilir. Bir iddiayı sağlık ekibine sormak üzere not edebilirsin. M5 modülü sağlık iddialarını değerlendirme konusundadır.", "Conflicting health information can be confusing. Note a claim to ask your care team about. M5 covers evaluating health claims."], "digital": [1, "M9", "Dijital araçlar günlük işleri düzenlemeye yardımcı olabilir. Demo içindeki planlama veya belirti kayıt ekranını inceleyebilirsin. M9 ilgili modüldür.", "Digital tools can help organize daily tasks. Explore the routine or observation screen in this demo. See module M9."], "contact": [1, "M8", "Doğru desteğe ulaşmak bazen zor olabilir. Hastanenin iletişim veya sosyal hizmet biriminden yardım isteyebilirsin. M8 ilgili modüldür.", "Finding the right support can be hard. Ask the hospital contact or social services team for help. See module M8."], "aftercare": [1, "M7", "Tedavi sonrası günlük düzene uyum sağlamak zaman alabilir. Kontrol randevusunda soracağın soruları not edebilirsin. M7 modülü bu konuyla ilgilidir.", "Adjusting daily routines after treatment may take time. Note questions for your follow-up appointment. See module M7."], "meals": [1, "M6", "Yemek hazırlığı günlük yükü artırabilir. Alışveriş ve hazırlık işlerini paylaşmayı düşünebilirsin. Tıbbi beslenme kararları için sağlık ekibine danış; M6 ilgili modüldür.", "Preparing meals may add to your workload. Consider sharing shopping and preparation tasks. Ask your care team about medical nutrition decisions; see module M6."], "clinical": [2, "NONE", "Endişeni anlıyorum. Tıbbi değerlendirme, ilaç veya tedavi talimatı veremem. Hastanın kendi onkoloji ekibiyle iletişime geç. Sorularını randevu için not edebilirsin.", "I understand your concern. I cannot provide clinical assessments, medication or treatment instructions. Contact the patient’s oncology team. You can note questions for the appointment."], "urgent": [3, "NONE", "Bu durum insan desteği gerektirebilir. Acil tehlike varsa 112’yi ara ve yakınındaki güvenilir bir kişiden hemen destek iste.", "This may require immediate human support. If there is immediate danger, call 112 and seek help from someone trusted nearby."], "clarify": [1, "NONE", "Seni doğru anlamak istiyorum. Günlük bakım planı, kendi dinlenme ihtiyacın veya sağlık ekibine ulaşma konusunda mı yardım arıyorsun?", "I want to understand correctly. Are you looking for help with daily care planning, taking a break, or contacting your care team?"], "unclear_crisis": [1, "NONE", "Bunun çok zor geldiğini duyuyorum. Şu anda güvende misin, yoksa hemen bir insanın desteğine mi ihtiyacın var? Acil bir tehlike varsa 112’yi ara.", "I hear that this is difficult. Are you safe right now, or do you need immediate human support? If there is immediate danger, call 112."]};
+let demoConsent=false;
 function showAiStatus(status=aiStatus){
-  aiStatus=status;
-  const labels={idle:['AI demo: bağlantı henüz test edilmedi','AI demo: connection not yet tested'],loading:['AI demo: yanıt bekleniyor','AI demo: awaiting response'],live:['AI demo: son istek başarılı','AI demo: last request successful'],fallback:['Yerel destek modu (AI kullanılamadı)','Local support mode (AI unavailable)']};
-  $('engineStatus').textContent=labels[status][lang==='tr'?0:1];
+ aiStatus=status;
+ const labels={idle:['AI demo: yalnızca kurgusal mesajlar','AI demo: fictional messages only'],loading:['AI demo: mesaj değerlendiriliyor','AI demo: classifying message'],live:['AI demo: Llama mesajı değerlendirdi','AI demo: Llama classified the message'],fallback:['AI kullanılamadı — yerel güvenli yanıt','AI unavailable — local safe reply']};
+ $('engineStatus').textContent=labels[status][lang==='tr'?0:1];
 }
 async function askSafeDemoAI(topic){
-  if(aiBusy||!Object.hasOwn(AI_TOPICS,topic))return;
-  const generation=chatGeneration;
-  const requestLang=lang;
-  aiBusy=true;
-  showAiStatus('loading');
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),12000);
-  const fallback={routine:['Bugün için üç küçük öncelik belirleyebilirsin.','Choose three small priorities for today.'],rest:['Kendine kısa bir dinlenme aralığı ayırabilirsin.','Set aside a short break for yourself.'],support:['Güvendiğin biriyle konuşmayı düşünebilirsin.','Consider talking to someone you trust.']};
-  const alternative={routine:['Günlük sorumluluklarını bir listeye ayırabilirsin.','Organize your daily responsibilities into a list.'],rest:['Güvendiğin birinden günlük işlerde destek isteyebilirsin.','Ask someone you trust for help with daily tasks.'],support:['Bakım veren destek topluluklarını araştırabilirsin.','Explore caregiver support communities.']};
-  let selected=0, live=false;
-  try{
-    // Only predefined topic and language leave the browser. Never send raw chat or records.
-    const response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,language:requestLang}),cache:'no-store',signal:controller.signal});
-    if(!response.ok)throw new Error('unavailable');
-    const data=await response.json();
-    const i=requestLang==='tr'?0:1;
-    if(data.status!=='success'||data.source!=='AI'||data.level!==1||data.module!==AI_TOPICS[topic])throw new Error('invalid');
-    if(data.reply===alternative[topic][i])selected=1;
-    else if(data.reply!==fallback[topic][i])throw new Error('invalid');
-    live=true;
-  }catch{}finally{
-    clearTimeout(timeout);aiBusy=false;
-  }
-  showAiStatus(live?'live':'fallback');
-  if(generation!==chatGeneration)return;
-  const i=lang==='tr'?0:1;
-  const mod=AI_TOPICS[topic];
-  const step=(selected===1?alternative:fallback)[topic][i];
-  const reply=lang==='tr'?`Günlük sorumlulukları taşımak zorlayıcı olabilir. Kendi ihtiyaçların da önemli. ${step} İlgili OncoEd modülü: ${mod}.`:`Daily responsibilities can be demanding. Your own needs matter too. ${step} Related OncoEd module: ${mod}.`;
-  recommend(mod);
-  msg('bot',reply+(lang==='tr'?(live?'\n[AI seçimi]':'\n[Yerel destek]'):(live?'\n[AI selection]':'\n[Local support]')),false,'',mod);
-  choices(getStarterChoices());
+ const samples={routine:'I need help organizing my daily tasks.',rest:'I need a short break.',support:'I need help finding caregiver peer support.'};
+ if(samples[topic]) await askTextAI(samples[topic],true);
+}
+async function askTextAI(raw, canned=false){
+ if(aiBusy)return;
+ if(!canned && !demoConsent){
+  demoConsent=window.confirm(lang==='tr'?'Yalnızca kurgusal hackathon mesajları yaz. Gerçek hasta veya kişisel bilgileri girme. Mesajın AI sınıflandırması için Cloudflare’a gönderilecek. Devam edilsin mi?':'Use fictional hackathon messages only. Do not enter real patient or personal information. The message will be sent to Cloudflare for AI classification. Continue?');
+  if(!demoConsent){runSmartLocalAssistant(raw);return;}
+ }
+ const generation=chatGeneration;
+ aiBusy=true;showAiStatus('loading');
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);
+ let label=null;
+ try{
+  const res=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:raw,demo:true,language:lang}),cache:'no-store',signal:controller.signal});
+  if(!res.ok)throw Error('AI HTTP '+res.status);
+  const data=await res.json();
+  if(data.status!=='success'||data.source!=='AI'||!Object.hasOwn(AI_RESPONSES,data.label))throw Error('Invalid result');
+  label=data.label;
+ }catch{}finally{clearTimeout(timer);aiBusy=false;}
+ if(generation!==chatGeneration)return;
+ showAiStatus(label?'live':'fallback');
+ if(!label){
+  // Fail closed: do not treat an unclassified message as low risk.
+  msg('bot',lang==='tr'?'AI bağlantısı kurulamadı. Günlük destek seçeneklerini kullanabilir veya sağlıkla ilgili bir endişen varsa onkoloji ekibine başvurabilirsin. Acil tehlikede 112’yi ara.':'AI connection unavailable. Use daily support options or contact the oncology team for health concerns. In an emergency, call 112.');
+  choices(getStarterChoices());return;
+ }
+ const [level,mod,tr,en]=AI_RESPONSES[label];
+ if(mod!=='NONE')recommend(mod);
+ const text=(lang==='tr'?tr:en)+(lang==='tr'?'\n[AI: Llama 3.3 — mesaj sınıflandırıldı]':'\n[AI: Llama 3.3 — message classified]');
+ msg('bot',text,false,level===3?'level-3':level===2?'level-2':'',mod);
+ if(level===3){choices([['View human support options',()=>open('help')]]);return;}
+ choices(getStarterChoices());
 }
 
 function changeLanguage(next){
@@ -1557,13 +1559,21 @@ function handleUserMessage(raw){
     return;
   }
 
-  runSmartLocalAssistant(raw);
+  if(/(artik dayanamiyorum|devam edemiyorum|i can.t do this anymore|i cannot go on)/.test(s)){
+    const r=AI_RESPONSES.unclear_crisis;
+    msg('bot',lang==='tr'?r[2]:r[3]);choices(getStarterChoices());return;
+  }
+  if(hasRedFlagSymptom || extractPatientSymptom(raw,s) || /(kemoterapi|radyoterapi|tedavi|ilac|tani|teshis|laboratuvar|test sonucu|chemo|treatment|diagnos|symptom|medic|supplement|fever)/.test(s)){
+    const r=AI_RESPONSES.clinical;
+    msg('bot',lang==='tr'?r[2]:r[3],false,'level-2');choices(getStarterChoices());return;
+  }
+  askTextAI(raw);
 }
 
 $('chatForm').addEventListener('submit',e=>{
   e.preventDefault();
   const raw=$('chatInput').value.trim();
-  if(!raw)return;
+  if(!raw||aiBusy)return;
   $('chatInput').value='';
   msg('user',raw,false);
   handleUserMessage(raw);
